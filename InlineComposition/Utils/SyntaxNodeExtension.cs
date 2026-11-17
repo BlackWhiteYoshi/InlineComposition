@@ -54,7 +54,7 @@ public static class NodeExtensions {
     /// <param name="namspace">namespace-list from back to front: e.g. System.Diagnostics.CodeAnalysis -> ["CodeAnalysis", "Diagnostics", "System"]</param>
     /// <returns></returns>
     public static AttributeData? GetAttribute(this ISymbol symbol, string name, string[] namspace) {
-        foreach (AttributeData attributeData in symbol.GetAttributes()) {
+        loop: foreach (AttributeData attributeData in symbol.GetAttributes()) {
             if (attributeData.AttributeClass is not INamedTypeSymbol attribute)
                 continue;
 
@@ -64,14 +64,13 @@ public static class NodeExtensions {
             INamespaceSymbol namespaceSymbol = attribute.ContainingNamespace;
             foreach (string namespacePart in namspace) {
                 if (namespacePart != namespaceSymbol.Name)
-                    goto break_continue;
+                    continue loop;
                 namespaceSymbol = namespaceSymbol.ContainingNamespace;
             }
             if (namespaceSymbol.Name != string.Empty)
                 continue;
 
             return attributeData;
-            break_continue:;
         }
 
         return null;
